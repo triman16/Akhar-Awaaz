@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Akhar Awaaz</title>
+<meta name="theme-color" content="#7c3aed">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Baloo+2:wght@500;600;700&family=Noto+Sans+Gurmukhi:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  *{ -webkit-tap-highlight-color:transparent; box-sizing:border-box; }
+  html,body{ height:100%; margin:0; }
+  body{
+    font-family:'Baloo 2',sans-serif; color:#243b53;
+    background:linear-gradient(160deg,#a8e5f8 0%,#e0f8ff 55%,#eef7ff 100%);
+    -webkit-user-select:none; user-select:none;
+  }
+  .title-font{ font-family:'Fredoka',sans-serif; }
+  .gur{ font-family:'Noto Sans Gurmukhi','Baloo 2',sans-serif; }
+
+  /* one centered column — looks right on phone AND desktop */
+  #app{ max-width:460px; margin:0 auto; min-height:100dvh; position:relative; padding:0 18px 28px; }
+
+  .screen{ display:none; }
+  .screen.active{ display:block; animation:pop .3s ease; }
+  @keyframes pop{ from{opacity:0; transform:translateY(12px)} to{opacity:1; transform:none} }
+
+  .card-shadow{ box-shadow:0 10px 22px rgba(36,59,83,.13); }
+  .btn{ transition:transform .12s ease; }
+  .btn:active{ transform:scale(.95); }
+
+  .gradient-red{ background:linear-gradient(135deg,#fb7185,#ef4444); }
+  .gradient-orange{ background:linear-gradient(135deg,#fbbf24,#f59e0b); }
+  .learn-bg{ background:linear-gradient(135deg,#34d399,#059669); }
+  .games-bg{ background:linear-gradient(135deg,#a855f7,#7c3aed); }
+
+  .pop-in{ animation:popin .4s cubic-bezier(.2,1.4,.4,1); }
+  @keyframes popin{ from{transform:scale(.5); opacity:0} to{transform:scale(1); opacity:1} }
+  .shake{ animation:shake .4s ease; }
+  @keyframes shake{ 0%,100%{transform:translateX(0)} 25%{transform:translateX(-8px)} 75%{transform:translateX(8px)} }
+  .float{ animation:floaty 3s ease-in-out infinite; }
+  @keyframes floaty{ 0%,100%{transform:translateY(0)} 50%{transform:translateY(-9px)} }
+
+  .confetti{ position:fixed; top:-20px; z-index:60; pointer-events:none; animation:fall linear forwards; }
+  @keyframes fall{ to{ transform:translateY(105vh) rotate(540deg) } }
+
+  .dot{ width:13px; height:13px; border-radius:50%; }
+  input{ font-family:'Baloo 2',sans-serif; }
+  input[type=number]::-webkit-inner-spin-button{ -webkit-appearance:none; }
+  .pin{ letter-spacing:.5em; }
+  ::-webkit-scrollbar{ width:0 }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ========== LOGIN ========== -->
+  <section id="loginScreen" class="screen active pt-10 text-center">
+    <div class="float text-7xl mt-4">🦜</div>
+    <h1 class="title-font text-5xl text-purple-700 mt-1">AKHAR AWAAZ</h1>
+    <p class="gur text-2xl text-purple-500">ਅੱਖਰ ਆਵਾਜ਼</p>
+    <p class="text-slate-500 font-semibold mt-2">Learn English letters, step by step<br><span class="gur">ਹੌਲੀ-ਹੌਲੀ ਅੰਗਰੇਜ਼ੀ ਅੱਖਰ ਸਿੱਖੋ</span></p>
+
+    <div class="bg-white rounded-3xl card-shadow p-6 mt-6 text-left">
+      <label class="block font-bold text-slate-600">Your name <span class="gur text-slate-400 font-semibold">/ ਤੁਹਾਡਾ ਨਾਮ</span></label>
+      <input id="nameInput" type="text" maxlength="14" autocomplete="off"
+        class="w-full text-2xl text-center font-bold border-4 border-sky-200 focus:border-sky-400 outline-none rounded-2xl py-3 mt-1 mb-4 bg-sky-50"/>
+
+      <label class="block font-bold text-slate-600">Favourite number <span class="gur text-slate-400 font-semibold">/ ਮਨਪਸੰਦ ਨੰਬਰ</span></label>
+      <input id="pinInput" type="number" inputmode="numeric" autocomplete="off" placeholder="●●●"
+        class="pin w-full text-3xl text-center font-bold border-4 border-amber-200 focus:border-amber-400 outline-none rounded-2xl py-3 mt-1 bg-amber-50"/>
+      <p class="text-xs text-slate-400 mt-1">This is your secret key — remember it! <span class="gur">/ ਇਹ ਤੁਹਾਡੀ ਚਾਬੀ ਹੈ</span></p>
+
+      <p id="loginError" class="text-red-500 font-bold text-center mt-3 h-5"></p>
+      <button id="loginBtn" class="btn w-full mt-2 bg-green-500 text-white text-2xl font-bold py-4 rounded-2xl card-shadow">
+        Let's Go! 🚀
+      </button>
+      <p class="text-center gur text-green-600 font-bold text-sm mt-1">ਚਲੋ ਸ਼ੁਰੂ ਕਰੀਏ!</p>
+    </div>
+    <p class="text-slate-500 text-sm mt-4">Been here before? Type the same name and number.<br><span class="gur">ਪਹਿਲਾਂ ਆਏ ਸੀ? ਉਹੀ ਨਾਮ ਤੇ ਨੰਬਰ ਪਾਓ।</span></p>
+  </section>
+
+  <!-- ========== HOME ========== -->
+  <section id="homeScreen" class="screen pt-8">
+    <div class="flex items-center justify-between">
+      <div>
+        <h2 id="greet" class="title-font text-3xl text-purple-700"></h2>
+        <p id="greetPa" class="gur text-purple-400 font-semibold"></p>
+      </div>
+      <button id="logoutBtn" class="btn bg-white rounded-full px-4 py-2 text-sm font-bold text-slate-500 card-shadow">Switch<br><span class="gur">ਬਦਲੋ</span></button>
+    </div>
+
+    <div class="bg-white rounded-3xl card-shadow p-5 mt-5 text-center">
+      <div class="flex items-center justify-between mb-2">
+        <span class="font-bold text-slate-600">My letters <span class="gur text-slate-400">/ ਮੇਰੇ ਅੱਖਰ</span></span>
+        <span id="progCount" class="font-bold text-purple-600"></span>
+      </div>
+      <div id="progStrip" class="flex flex-wrap gap-1.5 justify-center"></div>
+      <div class="mt-3 text-amber-500 font-bold text-xl">⭐ <span id="starCount">0</span></div>
+    </div>
+
+    <button id="learnBtn" class="btn w-full mt-5 learn-bg text-white rounded-3xl p-5 card-shadow flex items-center gap-4 text-left">
+      <span class="text-5xl">📚</span>
+      <span><span id="learnTitle" class="block text-2xl font-bold">Learn Letters</span>
+      <span id="learnSub" class="gur block text-base opacity-90">ਅੱਖਰ ਸਿੱਖੋ</span></span>
+    </button>
+    <button id="gamesBtn" class="btn w-full mt-4 games-bg text-white rounded-3xl p-5 card-shadow flex items-center gap-4 text-left">
+      <span class="text-5xl">🎮</span>
+      <span><span class="block text-2xl font-bold">Play Games</span>
+      <span class="gur block text-base opacity-90">ਖੇਡਾਂ ਖੇਡੋ</span></span>
+    </button>
+  </section>
+
+  <!-- ========== LEARN ========== -->
+  <section id="learnScreen" class="screen pt-6">
+    <div class="flex items-center justify-between mb-3">
+      <button class="backHome btn text-slate-500 font-bold text-lg">← <span class="gur">ਵਾਪਸ</span></button>
+      <span id="learnProg" class="font-bold text-slate-500"></span>
+    </div>
+
+    <div class="bg-white rounded-3xl card-shadow p-5">
+      <div class="flex items-stretch justify-center gap-3">
+        <div class="gradient-red text-white rounded-2xl flex-1 flex flex-col items-center justify-center py-8 card-shadow">
+          <div id="bigLetter" class="pop-in title-font text-8xl leading-none">A</div>
+          <div id="smallLetter" class="title-font text-4xl leading-none opacity-90 mt-1">a</div>
+          <div class="text-xs font-bold uppercase tracking-wide opacity-80 mt-3">English</div>
+        </div>
+        <div class="flex items-center text-3xl text-slate-300">→</div>
+        <div class="gradient-orange text-white rounded-2xl flex-1 flex flex-col items-center justify-center py-8 card-shadow">
+          <div id="paSound" class="gur pop-in text-8xl leading-none">ਐ</div>
+          <div class="gur text-xs font-bold opacity-90 mt-3">ਪੰਜਾਬੀ ਆਵਾਜ਼</div>
+          <div class="text-[10px] font-bold uppercase tracking-wide opacity-70">Punjabi sound</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="flex gap-3 mt-5">
+      <button id="prevBtn" class="btn bg-white text-slate-500 rounded-2xl px-5 py-4 font-bold card-shadow text-xl">←</button>
+      <button id="nextBtn" class="btn flex-1 bg-green-500 text-white rounded-2xl py-4 font-bold text-xl card-shadow"></button>
+    </div>
+  </section>
+
+  <!-- ========== GAME PICKER ========== -->
+  <section id="pickScreen" class="screen pt-6">
+    <div class="flex items-center justify-between mb-3">
+      <button class="backHome btn text-slate-500 font-bold text-lg">← <span class="gur">ਵਾਪਸ</span></button>
+    </div>
+    <h2 class="title-font text-3xl text-purple-700 text-center">Choose a game</h2>
+    <p class="gur text-center text-purple-400 font-semibold mb-1">ਇੱਕ ਖੇਡ ਚੁਣੋ</p>
+    <p class="text-center text-slate-400 text-sm mb-4">Every win earns a star ⭐ <span class="gur">/ ਹਰ ਜਿੱਤ ਤੇ ਤਾਰਾ</span></p>
+
+    <button class="gamePick btn w-full mb-4 rounded-3xl p-5 text-white card-shadow flex items-center gap-4 text-left" data-game="sound" style="background:linear-gradient(135deg,#38bdf8,#0ea5e9)">
+      <span class="text-5xl">🔊</span>
+      <span><span class="block text-2xl font-bold">Find the Sound</span>
+      <span class="gur block text-base opacity-90">ਆਵਾਜ਼ ਲੱਭੋ — ਅੱਖਰ ਵੇਖ ਕੇ</span></span>
+    </button>
+    <button class="gamePick btn w-full mb-4 rounded-3xl p-5 text-white card-shadow flex items-center gap-4 text-left" data-game="letter" style="background:linear-gradient(135deg,#fbbf24,#f59e0b)">
+      <span class="text-5xl">🔤</span>
+      <span><span class="block text-2xl font-bold">Find the Letter</span>
+      <span class="gur block text-base opacity-90">ਅੱਖਰ ਲੱਭੋ — ਆਵਾਜ਼ ਵੇਖ ਕੇ</span></span>
+    </button>
+    <button class="gamePick btn w-full rounded-3xl p-5 text-white card-shadow flex items-center gap-4 text-left" data-game="balloon" style="background:linear-gradient(135deg,#f472b6,#ec4899)">
+      <span class="text-5xl">🎈</span>
+      <span><span class="block text-2xl font-bold">Balloon Pop</span>
+      <span class="gur block text-base opacity-90">ਗੁਬਾਰਾ ਫੋੜੋ</span></span>
+    </button>
+
+    <p id="needMore" class="hidden text-center text-orange-500 font-bold mt-5">Learn at least 2 letters first!<br><span class="gur">ਪਹਿਲਾਂ 2 ਅੱਖਰ ਸਿੱਖੋ!</span></p>
+  </section>
+
+  <!-- ========== GAME PLAY ========== -->
+  <section id="gameScreen" class="screen pt-6">
+    <div class="flex items-center justify-between mb-3">
+      <button class="backHome btn text-slate-500 font-bold text-lg">← <span class="gur">ਵਾਪਸ</span></button>
+      <span id="gameRound" class="font-bold text-slate-500"></span>
+      <span class="font-bold text-amber-500">⭐ <span id="gameScore">0</span></span>
+    </div>
+    <div id="gamePrompt" class="bg-white rounded-3xl card-shadow p-6 text-center min-h-[170px] flex flex-col items-center justify-center"></div>
+    <div id="gameOptions" class="grid grid-cols-3 gap-3 mt-5"></div>
+    <div id="gameFeedback" class="text-center text-2xl font-bold mt-4 h-8"></div>
+  </section>
+
+  <!-- ========== DONE / BREAK ========== -->
+  <section id="doneScreen" class="screen pt-16 text-center">
+    <div class="text-8xl float">🏆</div>
+    <h2 id="doneTitle" class="title-font text-4xl text-purple-700 mt-3"></h2>
+    <p id="donePa" class="gur text-2xl text-purple-500"></p>
+    <p id="doneMsg" class="text-slate-600 font-semibold text-lg mt-3"></p>
+    <div class="mt-8 space-y-3">
+      <button id="donePlay" class="btn w-full bg-purple-500 text-white text-xl font-bold py-4 rounded-2xl card-shadow"></button>
+      <button class="backHome btn w-full bg-white text-slate-600 text-xl font-bold py-4 rounded-2xl card-shadow">Home <span class="gur">/ ਘਰ</span></button>
+    </div>
+  </section>
+
+</div>
+
+<script>
+/* ================= DATA ================= */
+// pa = the letter's sound written in Punjabi (Gurmukhi). No pictures, no words.
+const LETTERS = {
+  A:{pa:'ਐ'}, B:{pa:'ਬ'}, C:{pa:'ਕ'}, D:{pa:'ਡ'}, E:{pa:'ਈ'}, F:{pa:'ਫ'},
+  G:{pa:'ਗ'}, H:{pa:'ਹ'}, I:{pa:'ਇ'}, J:{pa:'ਜ'}, K:{pa:'ਕ'}, L:{pa:'ਲ'},
+  M:{pa:'ਮ'}, N:{pa:'ਨ'}, O:{pa:'ਓ'}, P:{pa:'ਪ'}, Q:{pa:'ਕ'}, R:{pa:'ਰ'},
+  S:{pa:'ਸ'}, T:{pa:'ਟ'}, U:{pa:'ਉ'}, V:{pa:'ਵ'}, W:{pa:'ਵ'}, X:{pa:'ਸ'},
+  Y:{pa:'ਯ'}, Z:{pa:'ਜ਼'},
+};
+// teaching order (Group 3 uses D — the original list's "T" was a duplicate)
+const GROUPS = [
+  ["S","A","T","I","P","N"], ["C","K","E","H","R"], ["M","D","G","O"],
+  ["L","F","B","Q","U"],     ["J","Z","W"],         ["V","Y","X"],
+];
+
+/* ================= STATE + STORAGE ================= */
+const $ = id => document.getElementById(id);
+const today = () => new Date().toISOString().slice(0,10);
+let profile=null, key=null;
+
+const loadAll = () => { try{ return JSON.parse(localStorage.getItem('aa_profiles')||'{}'); }catch(e){ return {}; } };
+const saveAll = p => localStorage.setItem('aa_profiles', JSON.stringify(p));
+function save(){ if(!profile) return; const a=loadAll(); a[key]=profile; saveAll(a); }
+
+function remaining(){ return profile.g>=GROUPS.length ? [] : GROUPS[profile.g].filter(l=>!profile.learned.includes(l)); }
+const dayDone = () => profile.lastDate===today();
+const allDone = () => profile.g>=GROUPS.length;
+
+/* ================= NAV ================= */
+function show(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active')); $(id).classList.add('active'); window.scrollTo(0,0); }
+
+/* ================= LOGIN ================= */
+function login(){
+  const name=$('nameInput').value.trim(), pin=$('pinInput').value.trim(), err=$('loginError');
+  err.textContent='';
+  if(!name){ err.textContent='Please type your name / ਨਾਮ ਲਿਖੋ'; return; }
+  if(pin.length<2){ err.textContent='Pick a number (2+ digits) / ਨੰਬਰ ਚੁਣੋ'; return; }
+  key='p_'+name.toLowerCase(); const all=loadAll();
+  if(all[key]){
+    if(all[key].pin!==pin){ err.textContent='Wrong number, try again / ਗਲਤ ਨੰਬਰ'; $('pinInput').classList.add('shake'); setTimeout(()=>$('pinInput').classList.remove('shake'),400); return; }
+    profile=all[key];
+  } else {
+    profile={ name, pin, learned:[], stars:0, g:0, lastDate:null, created:today() };
+    all[key]=profile; saveAll(all);
+  }
+  goHome();
+}
+
+/* ================= HOME ================= */
+function renderHome(){
+  $('greet').textContent = `Hi, ${profile.name}! 👋`;
+  $('greetPa').textContent = 'ਸਤ ਸ੍ਰੀ ਅਕਾਲ';
+  $('progCount').textContent = `${profile.learned.length} / 26`;
+  $('starCount').textContent = profile.stars;
+  const strip=$('progStrip'); strip.innerHTML='';
+  GROUPS.flat().forEach(l=>{ const d=document.createElement('div'); d.className='dot '+(profile.learned.includes(l)?'bg-green-400':'bg-slate-200'); d.title=l; strip.appendChild(d); });
+  const done = dayDone()||allDone();
+  $('learnTitle').textContent = done ? 'Come back tomorrow!' : 'Learn Letters';
+  $('learnSub').textContent   = done ? 'ਕੱਲ੍ਹ ਫਿਰ ਆਓ — ਅੱਜ ਦੇ ਅੱਖਰ ਹੋ ਗਏ' : 'ਅੱਖਰ ਸਿੱਖੋ';
+  $('learnBtn').style.opacity = done ? .65 : 1;
+}
+function goHome(){ renderHome(); save(); show('homeScreen'); }
+
+/* ================= LEARN ================= */
+let queue=[], qi=0;
+function startLearn(){
+  if(allDone()){ openDone(true); return; }
+  if(dayDone()){ openPick(); return; }
+  queue=remaining();
+  if(!queue.length){ profile.g++; save(); return startLearn(); }
+  qi=0; renderLearn(); show('learnScreen');
+}
+function renderLearn(){
+  const L=queue[qi], d=LETTERS[L];
+  $('learnProg').textContent=`Letter ${qi+1} / ${queue.length}`;
+  const bl=$('bigLetter'); bl.textContent=L; bl.classList.remove('pop-in'); void bl.offsetWidth; bl.classList.add('pop-in');
+  $('smallLetter').textContent=L.toLowerCase();
+  const ps=$('paSound'); ps.textContent=d.pa; ps.classList.remove('pop-in'); void ps.offsetWidth; ps.classList.add('pop-in');
+  $('nextBtn').textContent = (qi===queue.length-1) ? 'Done! 🎉 / ਹੋ ਗਿਆ' : 'Next → / ਅੱਗੇ';
+  $('prevBtn').style.visibility = qi===0 ? 'hidden':'visible';
+}
+function nextLearn(){
+  const L=queue[qi];
+  if(!profile.learned.includes(L)) profile.learned.push(L);
+  save();
+  if(qi<queue.length-1){ qi++; renderLearn(); }
+  else{ profile.g++; profile.lastDate=today(); save(); confetti(); openDone(false); }
+}
+
+/* ================= SPACED REPETITION ================= */
+function weightedPool(){
+  const p=[]; profile.learned.forEach((l,i)=>{ const e=profile.learned.length-1-i;
+    const w = e===0?8:e===1?5:e===2?3:e<=4?2:1; for(let k=0;k<w;k++) p.push(l); });
+  return p;
+}
+const pickTarget = () => { const p=weightedPool(); return p[Math.random()*p.length|0]; };
+// distractors: different letters AND a different Punjabi sound (so no two tiles look the same)
+function distractors(t,n){
+  const o=profile.learned.filter(l=>l!==t && LETTERS[l].pa!==LETTERS[t].pa);
+  for(let i=o.length-1;i>0;i--){ const j=Math.random()*(i+1)|0; [o[i],o[j]]=[o[j],o[i]]; }
+  return o.slice(0,n);
+}
+
+/* ================= GAMES ================= */
+const COLORS=['#fb7185','#38bdf8','#fbbf24','#34d399','#a78bfa','#f472b6'];
+let game={};
+function openPick(){
+  const ok=profile.learned.length>=2;
+  document.querySelectorAll('.gamePick').forEach(b=>{ b.style.opacity=ok?1:.5; b.style.pointerEvents=ok?'auto':'none'; });
+  $('needMore').classList.toggle('hidden',ok);
+  show('pickScreen');
+}
+function startGame(type){ game={type,round:0,total:6,score:0,target:null,locked:false}; show('gameScreen'); nextRound(); }
+function nextRound(){
+  game.locked=false; $('gameFeedback').textContent='';
+  if(game.round>=game.total) return endGame();
+  game.round++;
+  $('gameRound').textContent=`${game.round} / ${game.total}`; $('gameScore').textContent=game.score;
+  game.target=pickTarget();
+  let opts=[game.target,...distractors(game.target,2)];
+  for(let i=opts.length-1;i>0;i--){ const j=Math.random()*(i+1)|0; [opts[i],opts[j]]=[opts[j],opts[i]]; }
+  game.opts=opts;
+  game.type==='sound' ? renderSound() : game.type==='letter' ? renderLetter() : renderBalloon();
+}
+// Find the Sound: see English letter -> tap the matching Punjabi sound
+function renderSound(){
+  $('gamePrompt').innerHTML=`<div class="gradient-red text-white title-font w-24 h-24 rounded-2xl flex items-center justify-center text-6xl mx-auto card-shadow">${game.target}</div>
+    <p class="text-slate-500 font-bold mt-3">Which sound?</p><p class="gur text-purple-400 text-sm">ਕਿਹੜੀ ਆਵਾਜ਼?</p>`;
+  const box=$('gameOptions'); box.innerHTML='';
+  game.opts.forEach((l,i)=>{ const b=document.createElement('button');
+    b.className='btn gur text-white rounded-2xl h-24 text-5xl card-shadow'; b.style.background=COLORS[i%COLORS.length];
+    b.textContent=LETTERS[l].pa; b.onclick=()=>answer(l,b); box.appendChild(b); });
+}
+// Find the Letter: see Punjabi sound -> tap the matching English letter
+function renderLetter(){
+  $('gamePrompt').innerHTML=`<div class="gradient-orange text-white gur w-24 h-24 rounded-2xl flex items-center justify-center text-6xl mx-auto card-shadow">${LETTERS[game.target].pa}</div>
+    <p class="text-slate-500 font-bold mt-3">Which letter?</p><p class="gur text-purple-400 text-sm">ਕਿਹੜਾ ਅੱਖਰ?</p>`;
+  const box=$('gameOptions'); box.innerHTML='';
+  game.opts.forEach((l,i)=>{ const b=document.createElement('button');
+    b.className='btn title-font text-white rounded-2xl h-24 text-5xl card-shadow'; b.style.background=COLORS[i%COLORS.length];
+    b.textContent=l; b.onclick=()=>answer(l,b); box.appendChild(b); });
+}
+// Balloon Pop: see English letter -> pop the matching Punjabi-sound balloon
+function renderBalloon(){
+  $('gamePrompt').innerHTML=`<div class="gradient-red text-white title-font w-24 h-24 rounded-2xl flex items-center justify-center text-6xl mx-auto card-shadow">${game.target}</div>
+    <p class="text-slate-500 font-bold mt-3">Pop the sound!</p><p class="gur text-purple-400 text-sm">ਆਵਾਜ਼ ਫੋੜੋ!</p>`;
+  const box=$('gameOptions'); box.innerHTML='';
+  game.opts.forEach((l,i)=>{ const b=document.createElement('button');
+    b.className='btn float relative flex items-center justify-center h-32'; b.style.animationDelay=(i*.3)+'s';
+    b.innerHTML=`<div class="absolute inset-0 flex items-center justify-center text-8xl">🎈</div><span class="relative gur text-4xl font-bold text-white">${LETTERS[l].pa}</span>`;
+    b.onclick=()=>answer(l,b); box.appendChild(b); });
+}
+const YAY=['Yes! 🌟','Great! 🎉','Super! 👏','Shabaash! ✨'];
+const NAY=['Try again 💪','Almost! 🙂','Look again 👀'];
+function answer(l,el){
+  if(game.locked) return;
+  const fb=$('gameFeedback');
+  if(l===game.target){
+    game.locked=true; game.score++; profile.stars++; save();
+    $('gameScore').textContent=game.score; confetti();
+    fb.textContent=YAY[Math.random()*YAY.length|0]; fb.className='text-center text-2xl font-bold mt-4 h-8 text-green-600';
+    setTimeout(nextRound,1000);
+  } else {
+    el.classList.add('shake'); setTimeout(()=>el.classList.remove('shake'),400);
+    fb.textContent=NAY[Math.random()*NAY.length|0]; fb.className='text-center text-2xl font-bold mt-4 h-8 text-orange-500';
+  }
+}
+function endGame(){
+  $('doneTitle').textContent='You did it!'; $('donePa').textContent='ਤੁਸੀਂ ਕਰ ਵਿਖਾਇਆ!';
+  $('doneMsg').innerHTML='Look at all those stars! ⭐<br><span class="gur">ਕਿੰਨੇ ਸਾਰੇ ਤਾਰੇ!</span>';
+  $('donePlay').innerHTML='Play again / <span class="gur">ਫਿਰ ਖੇਡੋ</span>'; $('donePlay').onclick=openPick;
+  confetti(); save(); show('doneScreen');
+}
+function openDone(already){
+  $('doneTitle').textContent='Great job!'; $('donePa').textContent='ਸ਼ਾਬਾਸ਼!';
+  $('doneMsg').innerHTML = already
+    ? "You've learned every letter! 🎉<br><span class='gur'>ਸਾਰੇ ਅੱਖਰ ਸਿੱਖ ਲਏ!</span>"
+    : "You finished today's letters. Take a break!<br><span class='gur'>ਅੱਜ ਦੇ ਅੱਖਰ ਹੋ ਗਏ। ਥੋੜ੍ਹਾ ਆਰਾਮ ਕਰੋ!</span>";
+  $('donePlay').innerHTML='Play games / <span class="gur">ਖੇਡਾਂ</span>'; $('donePlay').onclick=openPick;
+  show('doneScreen');
+}
+
+/* ================= CONFETTI ================= */
+function confetti(){
+  const em=['🌟','🎉','⭐','✨','🎈','💫'];
+  for(let i=0;i<16;i++){ const s=document.createElement('div');
+    s.className='confetti'; s.textContent=em[Math.random()*em.length|0];
+    s.style.left=Math.random()*100+'vw'; s.style.fontSize=(20+Math.random()*18)+'px';
+    s.style.animationDuration=(1+Math.random()*1.1)+'s';
+    document.body.appendChild(s); setTimeout(()=>s.remove(),2300);
+  }
+}
+
+/* ================= WIRE UP ================= */
+$('loginBtn').onclick=login;
+$('nameInput').addEventListener('keydown',e=>{ if(e.key==='Enter') $('pinInput').focus(); });
+$('pinInput').addEventListener('keydown',e=>{ if(e.key==='Enter') login(); });
+$('logoutBtn').onclick=()=>{ profile=null; key=null; $('nameInput').value=''; $('pinInput').value=''; $('loginError').textContent=''; show('loginScreen'); };
+$('learnBtn').onclick=startLearn;
+$('gamesBtn').onclick=openPick;
+$('nextBtn').onclick=nextLearn;
+$('prevBtn').onclick=()=>{ if(qi>0){ qi--; renderLearn(); } };
+document.querySelectorAll('.gamePick').forEach(b=>b.onclick=()=>{ if(profile.learned.length>=2) startGame(b.dataset.game); });
+document.querySelectorAll('.backHome').forEach(b=>b.onclick=goHome);
+
+show('loginScreen');
+if('serviceWorker' in navigator){ window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{})); }
+</script>
+</body>
+</html>
